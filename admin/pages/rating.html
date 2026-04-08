@@ -1,0 +1,47 @@
+<!-- Страница рейтинга — в стиле Check Check -->
+<div id="rating-page" class="page">
+    <div class="content">
+        <h1 class="rating-page-title">РЕЙТИНГ</h1>
+        <h2 class="rating-page-subtitle">POCKERKURSK</h2>
+        
+        <div class="rating-filters">
+            <select id="rating-period" class="filter-select">
+                <option value="month_1">Текущий месяц</option>
+                <option value="month_2">1 мес. назад</option>
+                <option value="month_3">2 мес. назад</option>
+                <option value="month_4">3 мес. назад</option>
+                <option value="month_5">4 мес. назад</option>
+                <option value="month_6">5 мес. назад</option>
+                <option value="annual">Годовой</option>
+                <option value="winners">Победители</option>
+            </select>
+        </div>
+        <p class="rating-period-label" id="rating-period-label"></p>
+
+        <div class="leaderboard">
+            <div class="leaderboard-header">
+                <div class="header-col col-place">Место</div>
+                <div class="header-col col-nick">Никнейм</div>
+                <div class="header-col col-points">Баллы</div>
+            </div>
+            <div class="leaderboard-body" id="leaderboard-list">
+                <!-- Заполняется через JS -->
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-item" data-page="home" data-load-page="home">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><use href="#icon-home"/></svg></span>
+            <span class="nav-label">Главная</span>
+        </button>
+        <button class="nav-item active" data-page="rating" data-load-page="rating">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><use href="#icon-trophy-nav"/></svg></span>
+            <span class="nav-label">Турниры</span>
+        </button>
+        <button class="nav-item" data-page="profile" data-load-page="profile">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><use href="#icon-user"/></svg></span>
+            <span class="nav-label">Профиль</span>
+        </button>
+    </nav>
+</div>

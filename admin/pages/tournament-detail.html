@@ -1,0 +1,58 @@
+<!-- Страница деталей турнира — референс: тёмная тема, красный header, чёткие секции -->
+<div id="tournament-detail-page" class="page tournament-detail-page">
+    <header class="tournament-detail-header">
+        <div class="tournament-header-title-row">
+            <h1 class="tournament-detail-title">DEALER EDUCATION</h1>
+            <div class="tournament-header-chip">
+                <svg class="chip-svg" viewBox="0 0 80 80"><use href="#icon-chip"/></svg>
+            </div>
+        </div>
+    </header>
+
+    <div class="tournament-detail-content content">
+        <!-- Пилл «О турнире» -->
+        <a href="#tournament-rules-section" class="tournament-about-pill">
+            <svg class="icon" viewBox="0 0 24 24"><use href="#icon-trophy-nav"/></svg>
+            <span>О турнире</span>
+        </a>
+
+        <section class="tournament-info-section">
+            <h2 class="tournament-section-title">Когда и где</h2>
+            <div class="tournament-info-item" id="tournament-address-wrap">
+                <svg class="tournament-info-icon" viewBox="0 0 24 24"><use href="#icon-pin"/></svg>
+                <span id="tournament-address">—</span>
+            </div>
+            <div class="tournament-info-item">
+                <svg class="tournament-info-icon" viewBox="0 0 24 24"><use href="#icon-clock"/></svg>
+                <span id="tournament-date">18.01 / 16:00</span>
+            </div>
+        </section>
+
+        <section class="tournament-rules-section" id="tournament-rules-section">
+            <h2 class="tournament-section-title">Общие правила</h2>
+            <p class="tournament-rules-text" id="tournament-rules">—</p>
+        </section>
+
+        <section class="tournament-registration-section">
+            <div class="tournament-registration-card">
+                <div class="tournament-registration-head">
+                    <span class="tournament-info-badge"><svg viewBox="0 0 24 24"><use href="#icon-info"/></svg></span>
+                    <h3 class="tournament-registration-title">Запись на турниры</h3>
+                </div>
+                <p class="tournament-registration-text">
+                    По нашим правилам гости должны заблаговременно отменять регистрацию, чтобы не забирать место у желающих из очереди.
+                </p>
+                <p class="tournament-registration-text">
+                    Если вы бронируете слот и не приходите, начисляется штраф. При наличии 2 штрафов игры будут доступны только по предоплате на 2 недели.
+                </p>
+            </div>
+        </section>
+
+        <div class="tournament-action-block">
+            <p class="tournament-status-label" id="tournament-status-label"></p>
+            <button class="tournament-participate-btn tournament-btn-white" id="participate-btn" data-action="registerForTournament" type="button">
+                Участвовать
+            </button>
+        </div>
+    </div>
+</div>

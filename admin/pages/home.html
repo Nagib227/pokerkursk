@@ -1,0 +1,90 @@
+<!-- Главная страница — без верхней полосы -->
+<div id="home-page" class="page page--no-header">
+    <div class="content">
+        <!-- Ближайший турнир -->
+        <section class="tournament-section">
+            <div class="section-header">
+                <h2 class="section-title">Ближайший турнир</h2>
+                <button class="filter-btn" data-action="openCityFilter">
+                    <svg class="icon" viewBox="0 0 24 24"><use href="#icon-pin"/></svg>
+                    <span>Курск</span>
+                    <span class="chevron">▼</span>
+                </button>
+            </div>
+            <div class="tournaments-list">
+            <div class="tournament-card" style="cursor: pointer;">
+                <div class="tournament-info">
+                    <h3 class="tournament-title">Загрузка...</h3>
+                    <div class="tournament-badges">
+                        <span class="badge">
+                            <svg class="icon" viewBox="0 0 24 24"><use href="#icon-people"/></svg>
+                            <span>…/…</span>
+                        </span>
+                        <span class="badge date">
+                            <svg class="icon" viewBox="0 0 24 24"><use href="#icon-clock"/></svg>
+                            <span>…</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="tournament-image">
+                    <svg class="chip-svg" viewBox="0 0 80 80"><use href="#icon-diamond-circle"/></svg>
+                </div>
+            </div>
+            </div>
+        </section>
+
+        <!-- Рейтинг PockerKursk -->
+        <section class="rating-section">
+            <div class="rating-card">
+                <div class="rating-card__deco rating-card__deco--chips" aria-hidden="true">
+                    <svg viewBox="0 0 100 50"><use href="#icon-chips-deco"/></svg>
+                </div>
+                <h2 class="rating-title">РЕЙТИНГ</h2>
+                <h3 class="rating-subtitle">POCKERKURSK</h3>
+                <button class="rating-btn" data-load-page="rating">
+                    <svg class="icon" viewBox="0 0 24 24"><use href="#icon-star"/></svg>
+                    <span>Рейтинг игроков</span>
+                </button>
+                <div class="trophy-wrap">
+                    <svg viewBox="0 0 64 80"><use href="#icon-trophy"/></svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Q&A и Support -->
+        <section class="info-section">
+            <div class="info-card" data-load-page="qa">
+                <h2>Q&A</h2>
+            </div>
+            <div class="info-card" data-action="openSupport">
+                <h2>SUPPORT</h2>
+            </div>
+        </section>
+
+        <!-- О клубе -->
+        <section class="about-section">
+            <div class="about-card" data-load-page="about">
+                <h2 class="about-title">О КЛУБЕ</h2>
+                <div class="chip-wrap">
+                    <svg viewBox="0 0 80 80"><use href="#icon-chip"/></svg>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Навигация -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-page="home" data-load-page="home">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><use href="#icon-home"/></svg></span>
+            <span class="nav-label">Главная</span>
+        </button>
+        <button class="nav-item" data-page="rating" data-load-page="rating">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><use href="#icon-trophy-nav"/></svg></span>
+            <span class="nav-label">Турниры</span>
+        </button>
+        <button class="nav-item" data-page="profile" data-load-page="profile">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><use href="#icon-user"/></svg></span>
+            <span class="nav-label">Профиль</span>
+        </button>
+    </nav>
+</div>

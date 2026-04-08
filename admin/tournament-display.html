@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Турнир - PockerKursk</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #E53935;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .tournament-display {
+            width: 100%;
+            max-width: 1200px;
+            text-align: center;
+        }
+        
+        .tournament-title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+        
+        .tournament-subtitle {
+            font-size: 24px;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+        
+        .stage-1 {
+            /* Стадия 1: Заглушка с расположением столов */
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 40px;
+        }
+        
+        .table-placeholder {
+            background: rgba(255, 255, 255, 0.1);
+            border: 3px solid #fff;
+            border-radius: 12px;
+            padding: 30px;
+            font-size: 36px;
+            font-weight: 700;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .bar-placeholder {
+            grid-column: 1;
+            grid-row: 1 / 4;
+            background: rgba(255, 255, 255, 0.15);
+            border: 3px solid #fff;
+            border-radius: 12px;
+            padding: 30px;
+            font-size: 48px;
+            font-weight: 700;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 360px;
+        }
+        
+        .stage-2 {
+            /* Стадия 2: Таймер и информация о блайндах */
+            display: none;
+        }
+        
+        .stage-2.active {
+            display: block;
+        }
+        
+        .timer-container {
+            margin: 40px 0;
+        }
+        
+        .timer {
+            font-size: 120px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            margin: 20px 0;
+            text-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .level-info {
+            font-size: 32px;
+            margin: 20px 0;
+        }
+        
+        .blinds-info {
+            font-size: 64px;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+        
+        .ante-info {
+            font-size: 32px;
+            margin: 10px 0;
+        }
+        
+        .next-blinds {
+            font-size: 24px;
+            margin-top: 30px;
+            opacity: 0.9;
+        }
+        
+        .break-info {
+            font-size: 28px;
+            margin-top: 20px;
+            color: #FFD54F;
+        }
+        
+        .payouts-section {
+            position: fixed;
+            right: 20px;
+            top: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 12px;
+            max-width: 300px;
+            text-align: left;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .payouts-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        
+        .payout-item {
+            font-size: 18px;
+            margin: 8px 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+        }
+        
+        .break-timer-info {
+            font-size: 24px;
+            margin-top: 15px;
+            color: #FFD54F;
+            font-weight: 600;
+        }
+        
+        .loading {
+            font-size: 24px;
+            margin-top: 40px;
+        }
+        
+        .error {
+            font-size: 24px;
+            color: #fff;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="tournament-display">
+        <div id="loading" class="loading">Загрузка...</div>
+        <div id="error" class="error" style="display: none;"></div>
+        
+        <!-- Стадия 1: Заглушка с расположением столов -->
+        <div id="stage-1" class="stage-1" style="display: none;">
+            <div class="bar-placeholder">БАР</div>
+            <div class="table-placeholder">1</div>
+            <div class="table-placeholder">2</div>
+            <div class="table-placeholder">3</div>
+            <div class="table-placeholder">4</div>
+            <div class="table-placeholder">5</div>
+            <div class="table-placeholder">6</div>
+            <div class="table-placeholder">7</div>
+            <div class="table-placeholder">8</div>
+            <div class="table-placeholder">9</div>
+            <div class="table-placeholder">10</div>
+        </div>
+        
+        <!-- Стадия 2: Таймер и блайнды -->
+        <div id="stage-2" class="stage-2">
+            <h1 class="tournament-title" id="tournament-name">Турнир</h1>
+            <div class="level-info">
+                <span id="level-text">Уровень 1</span>
+            </div>
+            <div class="timer-container">
+                <div class="timer" id="timer">00:00</div>
+                <div class="break-timer-info" id="break-timer-info" style="display: none;">Перерыв через: <span id="break-timer">00:00</span></div>
+            </div>
+            <div class="blinds-info" id="current-blinds">100 / 100</div>
+            <div class="ante-info" id="current-ante">Анте: 100</div>
+            <div class="next-blinds" id="next-blinds">Следующие блайнды: 100 / 200 (200)</div>
+            
+            <div class="payouts-section" id="payouts-section" style="display: none;">
+                <div class="payouts-title">Выплаты</div>
+                <div id="payouts-list"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'https://pokerkursk.ru/api';
+        let tournamentToken = null;
+        let tournamentData = null;
+        let timerInterval = null;
+        let breakTimerInterval = null;
+        
+        // Получить токен из URL
+        function getTokenFromUrl() {
+            const path = window.location.pathname;
+            const match = path.match(/\/tournament\/([^\/]+)/);
+            return match ? match[1] : null;
+        }
+        
+        // Загрузить данные турнира
+        async function loadTournament() {
+            tournamentToken = getTokenFromUrl();
+            if (!tournamentToken) {
+                showError('Токен турнира не найден в URL');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/tournament/${tournamentToken}`);
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        showError('Турнир не найден или URL больше не действителен');
+                    } else {
+                        showError('Ошибка загрузки турнира');
+                    }
+                    return;
+                }
+                
+                const data = await response.json();
+                tournamentData = data;
+                console.log('Tournament data loaded:', data);
+                renderTournament();
+            } catch (error) {
+                console.error('Error loading tournament:', error);
+                showError('Ошибка подключения к серверу');
+            }
+        }
+        
+        // Показать ошибку
+        function showError(message) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('error').style.display = 'block';
+            document.getElementById('error').textContent = message;
+        }
+        
+        // Отобразить турнир
+        function renderTournament() {
+            document.getElementById('loading').style.display = 'none';
+            
+            const state = tournamentData.state || 'not_started';
+            
+            if (state === 'not_started') {
+                // Стадия 1: Заглушка
+                document.getElementById('stage-1').style.display = 'grid';
+                document.getElementById('stage-2').classList.remove('active');
+                
+                // Обновлять данные каждые 2 секунды, чтобы автоматически перейти на стадию 2
+                if (breakTimerInterval) clearInterval(breakTimerInterval);
+                breakTimerInterval = setInterval(loadTournament, 2000);
+            } else {
+                // Стадия 2: Таймер
+                document.getElementById('stage-1').style.display = 'none';
+                document.getElementById('stage-2').classList.add('active');
+                
+                document.getElementById('tournament-name').textContent = tournamentData.name || 'Турнир';
+                
+                // Сбросить таймер при обновлении данных только если состояние изменилось
+                const wasNotStarted = !tournamentData || (tournamentData.prevState === 'not_started');
+                if (wasNotStarted || lastRemainingTime === null) {
+                    lastRemainingTime = null;
+                    lastUpdateTime = null;
+                    currentTimerValue = 0;
+                    console.log('Resetting timer, remaining_time:', tournamentData.remaining_time);
+                }
+                
+                // Сначала обновляем блайнды и выплаты
+                updateBlinds();
+                updatePayouts();
+                
+                // Затем обновляем таймер (он будет правильно инициализирован)
+                updateTimer();
+                
+                // Запустить обновление таймера
+                if (timerInterval) clearInterval(timerInterval);
+                timerInterval = setInterval(updateTimer, 1000);
+                
+                // Обновлять данные каждые 5 секунд
+                if (breakTimerInterval) clearInterval(breakTimerInterval);
+                breakTimerInterval = setInterval(loadTournament, 5000);
+            }
+            
+            // Сохраняем текущее состояние для следующей проверки
+            if (tournamentData) {
+                tournamentData.prevState = state;
+            }
+        }
+        
+        let lastRemainingTime = null;
+        let lastUpdateTime = null;
+        let isPaused = false;
+        let currentTimerValue = 0; // Текущее значение таймера в секундах
+        
+        // Обновить таймер
+        function updateTimer() {
+            if (!tournamentData) {
+                console.log('No tournament data in updateTimer');
+                return;
+            }
+            
+            const state = tournamentData.state || 'not_started';
+            const remainingTime = tournamentData.remaining_time;
+            const isBreak = tournamentData.is_break || false;
+            const currentLevel = tournamentData.current_level || 0;
+            const levels = tournamentData.levels || [];
+            const breakEveryLevels = tournamentData.break_every_levels || 3;
+            
+            console.log('updateTimer:', { state, remainingTime, currentLevel, isBreak });
+            
+            // Если таймер достиг 00:00 и турнир идет, переходим на следующий уровень
+            if (state === 'running' && currentTimerValue <= 0 && remainingTime !== null && remainingTime <= 0) {
+                console.log('Timer reached 00:00, advancing to next level');
+                advanceToNextLevel();
+                return;
+            }
+            
+            if (state === 'paused') {
+                isPaused = true;
+                // Показываем последнее известное время
+                if (currentTimerValue > 0) {
+                    const minutes = Math.floor(currentTimerValue / 60);
+                    const seconds = Math.floor(currentTimerValue % 60);
+                    document.getElementById('timer').textContent = 
+                        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                    document.getElementById('timer').style.opacity = '0.7';
+                } else {
+                    document.getElementById('timer').textContent = 'ПАУЗА';
+                }
+                return;
+            }
+            
+            isPaused = false;
+            document.getElementById('timer').style.opacity = '1';
+            
+            if (remainingTime !== null && remainingTime !== undefined && remainingTime >= 0) {
+                // Обновляем текущее значение таймера
+                if (state === 'running') {
+                    if (lastRemainingTime !== null && lastUpdateTime !== null) {
+                        // Уменьшаем время локально
+                        const elapsed = Math.floor((Date.now() - lastUpdateTime) / 1000);
+                        currentTimerValue = Math.max(0, lastRemainingTime - elapsed);
+                        console.log('Timer running, elapsed:', elapsed, 'currentTimerValue:', currentTimerValue);
+                    } else {
+                        // Первая инициализация - используем значение с сервера
+                        currentTimerValue = Math.max(0, remainingTime);
+                        lastRemainingTime = currentTimerValue;
+                        lastUpdateTime = Date.now();
+                        console.log('Timer initialized:', currentTimerValue, 'seconds');
+                    }
+                } else {
+                    // На паузе или не запущен - используем значение с сервера
+                    currentTimerValue = Math.max(0, remainingTime);
+                    console.log('Timer paused/not running, value:', currentTimerValue);
+                }
+                
+                const minutes = Math.floor(currentTimerValue / 60);
+                const seconds = Math.floor(currentTimerValue % 60);
+                document.getElementById('timer').textContent = 
+                    `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                
+                // Обновляем lastRemainingTime и lastUpdateTime для следующей итерации
+                if (state === 'running') {
+                    lastRemainingTime = currentTimerValue;
+                    lastUpdateTime = Date.now();
+                }
+                
+                // Вычисляем время до перерыва
+                if (!isBreak && currentLevel > 0 && levels.length > 0 && breakEveryLevels > 0) {
+                    // Вычисляем сколько уровней до следующего перерыва
+                    let levelsUntilBreak = breakEveryLevels - ((currentLevel - 1) % breakEveryLevels);
+                    if (levelsUntilBreak === breakEveryLevels) {
+                        // Следующий уровень - перерыв
+                        levelsUntilBreak = 0;
+                    }
+                    
+                    let timeUntilBreak = currentTimerValue; // Время до конца текущего уровня
+                    // Добавляем время всех уровней до перерыва
+                    for (let i = 0; i < levelsUntilBreak - 1 && currentLevel + i < levels.length; i++) {
+                        timeUntilBreak += (levels[currentLevel + i]?.duration || 27) * 60;
+                    }
+                    
+                    if (timeUntilBreak > 0 && levelsUntilBreak > 0) {
+                        const breakMinutes = Math.floor(timeUntilBreak / 60);
+                        const breakSeconds = Math.floor(timeUntilBreak % 60);
+                        document.getElementById('break-timer').textContent = 
+                            `${String(breakMinutes).padStart(2, '0')}:${String(breakSeconds).padStart(2, '0')}`;
+                        document.getElementById('break-timer-info').style.display = 'block';
+                    } else {
+                        document.getElementById('break-timer-info').style.display = 'none';
+                    }
+                } else {
+                    document.getElementById('break-timer-info').style.display = 'none';
+                }
+                
+                if (isBreak) {
+                    document.getElementById('level-text').textContent = 'ПЕРЕРЫВ';
+                    document.getElementById('current-blinds').style.display = 'none';
+                    document.getElementById('current-ante').style.display = 'none';
+                } else {
+                    document.getElementById('level-text').textContent = `Уровень ${currentLevel}`;
+                    document.getElementById('current-blinds').style.display = 'block';
+                    document.getElementById('current-ante').style.display = 'block';
+                }
+            } else {
+                // Если remainingTime не определен, но турнир запущен, показываем 00:00
+                if (state === 'running' || state === 'paused') {
+                    currentTimerValue = 0;
+                    document.getElementById('timer').textContent = '00:00';
+                } else {
+                    // Турнир не запущен
+                    currentTimerValue = 0;
+                    document.getElementById('timer').textContent = '00:00';
+                }
+            }
+        }
+        
+        // Переход на следующий уровень
+        async function advanceToNextLevel() {
+            // Эта функция будет вызываться автоматически, но переход уровня должен быть на бэкенде
+            // Пока просто перезагружаем данные
+            await loadTournament();
+        }
+        
+        // Обновить блайнды
+        function updateBlinds() {
+            if (!tournamentData) return;
+            
+            const currentBlind = tournamentData.current_blind;
+            const nextBlind = tournamentData.next_blind;
+            
+            if (currentBlind) {
+                document.getElementById('current-blinds').textContent = 
+                    `${currentBlind.small_blind || 0} / ${currentBlind.big_blind || 0}`;
+                document.getElementById('current-ante').textContent = 
+                    `Анте: ${currentBlind.ante || 0}`;
+            }
+            
+            if (nextBlind) {
+                document.getElementById('next-blinds').textContent = 
+                    `Следующие блайнды: ${nextBlind.small_blind || 0} / ${nextBlind.big_blind || 0} (${nextBlind.ante || 0})`;
+            } else {
+                document.getElementById('next-blinds').textContent = 'Следующие блайнды: —';
+            }
+        }
+        
+        // Обновить выплаты
+        function updatePayouts() {
+            if (!tournamentData) {
+                console.log('No tournament data for payouts');
+                return;
+            }
+            
+            const pointsPerPlace = tournamentData.points_per_place;
+            const payoutsSection = document.getElementById('payouts-section');
+            const payoutsList = document.getElementById('payouts-list');
+            
+            console.log('Points per place:', pointsPerPlace);
+            
+            if (!pointsPerPlace || pointsPerPlace === 'null' || pointsPerPlace === '') {
+                console.log('No points per place, hiding payouts');
+                payoutsSection.style.display = 'none';
+                return;
+            }
+            
+            try {
+                let payouts = {};
+                if (typeof pointsPerPlace === 'string') {
+                    if (pointsPerPlace.trim() === '') {
+                        payoutsSection.style.display = 'none';
+                        return;
+                    }
+                    payouts = JSON.parse(pointsPerPlace);
+                } else if (typeof pointsPerPlace === 'object') {
+                    payouts = pointsPerPlace;
+                } else {
+                    payoutsSection.style.display = 'none';
+                    return;
+                }
+                
+                if (!payouts || Object.keys(payouts).length === 0) {
+                    console.log('Empty payouts object');
+                    payoutsSection.style.display = 'none';
+                    return;
+                }
+                
+                console.log('Parsed payouts:', payouts);
+                payoutsSection.style.display = 'block';
+                payoutsList.innerHTML = '';
+                
+                // Сортируем места по возрастанию
+                const sortedPlaces = Object.keys(payouts).map(Number).filter(p => !isNaN(p)).sort((a, b) => a - b);
+                
+                if (sortedPlaces.length === 0) {
+                    console.log('No valid places found');
+                    payoutsSection.style.display = 'none';
+                    return;
+                }
+                
+                sortedPlaces.forEach(place => {
+                    const points = payouts[String(place)] !== undefined ? payouts[String(place)] : payouts[place];
+                    if (points !== undefined && points !== null && points !== '') {
+                        const item = document.createElement('div');
+                        item.className = 'payout-item';
+                        item.innerHTML = `<span>${place}</span><span>${points} баллов</span>`;
+                        payoutsList.appendChild(item);
+                    }
+                });
+                
+                console.log('Payouts displayed successfully, count:', sortedPlaces.length);
+            } catch (e) {
+                console.error('Error parsing payouts:', e, 'pointsPerPlace:', pointsPerPlace);
+                payoutsSection.style.display = 'none';
+            }
+        }
+        
+        // Инициализация
+        loadTournament();
+    </script>
+</body>
+</html>

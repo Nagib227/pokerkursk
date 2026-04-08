@@ -1,0 +1,46 @@
+<!-- Профиль: аватар, ник с редактированием, модерация, История игр -->
+<div id="profile-page" class="page profile-page">
+    <div class="content profile-content">
+        <!-- Верхний блок: аватар слева, ник справа -->
+        <div class="profile-header-block">
+            <div class="profile-top-row">
+                <div class="profile-avatar-wrap" id="profile-avatar-wrap">
+                    <img class="profile-avatar-img" id="profile-avatar-img" alt="">
+                    <span class="profile-avatar-fallback" id="profile-avatar-fallback"></span>
+                </div>
+                <div class="profile-nick-row">
+                <!-- Режим просмотра -->
+                <div class="profile-nick-view" id="profile-nick-view">
+                    <span class="profile-nick-pill" id="profile-nick-text">—</span>
+                    <button type="button" class="profile-nick-edit-btn" id="profile-nick-edit-btn" aria-label="Редактировать ник">
+                        <svg viewBox="0 0 24 24"><use href="#icon-pencil"/></svg>
+                    </button>
+                </div>
+                <!-- Режим редактирования -->
+                <div class="profile-nick-edit" id="profile-nick-edit" style="display: none;">
+                    <input type="text" class="profile-nick-input" id="profile-nick-input" maxlength="100" placeholder="Никнейм" autocomplete="off">
+                    <button type="button" class="profile-nick-cancel-btn" id="profile-nick-cancel-btn" aria-label="Отмена">
+                        <svg viewBox="0 0 24 24"><use href="#icon-close"/></svg>
+                    </button>
+                    <button type="button" class="profile-nick-save-btn" id="profile-nick-save-btn" aria-label="Сохранить">
+                        <svg viewBox="0 0 24 24"><use href="#icon-check"/></svg>
+                    </button>
+                </div>
+                </div>
+            </div>
+            <p class="profile-moderation-msg" id="profile-moderation-msg" style="display: none;"></p>
+        </div>
+
+        <!-- История игр -->
+        <section class="profile-history-section">
+            <h2 class="profile-section-title">История игр</h2>
+            <div class="profile-history-tabs">
+                <button type="button" class="profile-tab active" data-tab="active" id="profile-tab-active">Мои активные турниры</button>
+                <button type="button" class="profile-tab" data-tab="past" id="profile-tab-past">Прошедшие</button>
+            </div>
+            <div class="profile-history-list" id="profile-history-list">
+                <p class="profile-history-empty" id="profile-history-empty">Нет данных</p>
+            </div>
+        </section>
+    </div>
+</div>

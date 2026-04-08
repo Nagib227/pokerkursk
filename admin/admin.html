@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель PockerKursk</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            margin-bottom: 30px;
+        }
+        
+        .login-form {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 30px;
+            background: #2a2a2a;
+            border-radius: 12px;
+        }
+        
+        .login-form input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+        }
+        
+        .login-form button {
+            width: 100%;
+            padding: 12px;
+            background: #dc3545;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .login-form button:hover {
+            background: #c82333;
+        }
+        
+        .admin-panel {
+            display: none;
+        }
+        
+        .admin-panel.active {
+            display: block;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            background: #2a2a2a;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+        }
+        
+        .tab.active {
+            background: #dc3545;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #2a2a2a;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #444;
+        }
+        
+        th {
+            background: #dc3545;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            background: #dc3545;
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            background: #c82333;
+        }
+        
+        .btn-danger {
+            background: #ff4444;
+        }
+        
+        .form-group {
+            margin: 15px 0;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 6px;
+            color: #fff;
+        }
+        
+        .form-group textarea {
+            min-height: 100px;
+        }
+        
+        .search-row { margin-bottom: 12px; }
+        .search-row input {
+            width: 100%;
+            max-width: 400px;
+            padding: 10px 12px;
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+        }
+        .search-row input::placeholder { color: #888; }
+        .results-hint { color: #aaa; font-size: 13px; margin-bottom: 8px; }
+        #results-places-table { max-width: 560px; }
+        #results-places-table select { width: 100%; padding: 8px; background: #1a1a1a; border: 1px solid #444; border-radius: 6px; color: #fff; }
+        #results-places-table .pts-cell { text-align: right; min-width: 4em; color: #aaa; }
+        #registrations-table .attended-select { padding: 6px 8px; background: #1a1a1a; border: 1px solid #444; border-radius: 6px; color: #fff; min-width: 90px; }
+        
+        .filters-row { margin-bottom: 12px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+        .filters-row select {
+            padding: 8px 12px;
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 6px;
+            color: #fff;
+            min-width: 200px;
+        }
+        
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.visible { display: flex; }
+        .modal-box {
+            background: #2a2a2a;
+            padding: 24px;
+            border-radius: 12px;
+            max-width: 420px;
+            width: 90%;
+        }
+        .modal-box h3 { margin-bottom: 16px; }
+        .modal-actions { margin-top: 16px; display: flex; gap: 8px; }
+        .btn-secondary { background: #555; }
+        .btn-secondary:hover { background: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Форма входа -->
+        <div id="login-form" class="login-form">
+            <h2>Вход в админ-панель</h2>
+            <input type="password" id="password-input" placeholder="Пароль">
+            <button onclick="login()">Войти</button>
+            <div id="login-error" style="color: #ff4444; margin-top: 10px; display: none;"></div>
+        </div>
+        
+        <!-- Админ-панель -->
+        <div id="admin-panel" class="admin-panel">
+            <h1>Админ-панель PockerKursk</h1>
+            
+            <div class="tabs">
+                <button class="tab active" data-tab="tournaments" onclick="showTab('tournaments')">Турниры</button>
+                <button class="tab" data-tab="tournament-management" onclick="showTab('tournament-management')">Управление турниром</button>
+                <button class="tab" data-tab="players" onclick="showTab('players')">Игроки</button>
+                <button class="tab" data-tab="registrations" onclick="showTab('registrations')">Регистрации</button>
+                <button class="tab" data-tab="moderation" onclick="showTab('moderation')">Модерация</button>
+            </div>
+            
+            <!-- Турниры -->
+            <div id="tournaments-tab" class="tab-content active">
+                <div class="search-row">
+                    <input type="text" id="search-tournaments" placeholder="Поиск по всем столбцам" oninput="applySearch('tournaments')">
+                </div>
+                <button class="btn" onclick="showAddTournamentForm()">+ Добавить турнир</button>
+                <div id="add-tournament-form" style="display: none; margin: 20px 0; padding: 20px; background: #2a2a2a; border-radius: 8px;">
+                    <h3>Новый турнир</h3>
+                    <div class="form-group">
+                        <label>Название</label>
+                        <input type="text" id="tournament-name">
+                    </div>
+                    <div class="form-group">
+                        <label>Описание</label>
+                        <textarea id="tournament-description"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Дата и время (YYYY-MM-DD HH:MM)</label>
+                        <input type="text" id="tournament-date" placeholder="2025-01-20 18:00">
+                    </div>
+                    <div class="form-group">
+                        <label>Адрес</label>
+                        <input type="text" id="tournament-address">
+                    </div>
+                    <div class="form-group">
+                        <label>Кол-во игроков</label>
+                        <input type="number" id="tournament-max-players" value="50">
+                    </div>
+                    <div class="form-group">
+                        <label>Цена (руб)</label>
+                        <input type="number" id="tournament-price" value="1200">
+                    </div>
+                    <div class="form-group">
+                        <label>Цена докупа (руб)</label>
+                        <input type="number" id="tournament-rebuy-price" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Баллы за места (1: 100, 2: 90, 3: 80, … — через запятую или JSON)</label>
+                        <input type="text" id="tournament-points-per-place" placeholder="1: 100, 2: 90, 3: 80">
+                    </div>
+                    <div class="form-group">
+                        <label>Правила</label>
+                        <textarea id="tournament-rules"></textarea>
+                    </div>
+                    <button class="btn" onclick="addTournament()">Создать</button>
+                    <button class="btn btn-danger" onclick="hideAddTournamentForm()">Отмена</button>
+                </div>
+                <table id="tournaments-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>Дата</th>
+                            <th>Игроков</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div id="tournament-view-modal" class="modal-overlay" onclick="if(event.target===this) closeTournamentView()">
+                    <div class="modal-box" style="max-width: 520px;">
+                        <h3>Турнир</h3>
+                        <div id="tournament-view-body" style="color: #ccc; font-size: 14px; line-height: 1.5;"></div>
+                        <div class="modal-actions" style="margin-top: 16px;">
+                            <button class="btn btn-secondary" onclick="closeTournamentView()">Закрыть</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Управление турниром -->
+            <div id="tournament-management-tab" class="tab-content">
+                <div class="form-group">
+                    <label>Турнир</label>
+                    <select id="management-tournament" onchange="loadTournamentManagement()" style="max-width: 400px; padding: 10px; background: #1a1a1a; border: 1px solid #444; border-radius: 6px; color: #fff;">
+                        <option value="">— выберите турнир —</option>
+                    </select>
+                </div>
+                <div id="management-panel" style="display: none;">
+                    <!-- Генерация URL -->
+                    <div style="margin: 20px 0; padding: 16px; background: #2a2a2a; border-radius: 8px;">
+                        <h3 style="margin-bottom: 12px;">URL для отображения турнира</h3>
+                        <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 12px;">
+                            <input type="text" id="tournament-url" readonly style="flex: 1; padding: 10px; background: #1a1a1a; border: 1px solid #444; border-radius: 6px; color: #fff;">
+                            <button class="btn" onclick="copyTournamentUrl()">Копировать</button>
+                            <button class="btn" onclick="generateTournamentUrl()">Сгенерировать URL</button>
+                        </div>
+                        <p style="color: #aaa; font-size: 13px;">После генерации URL откройте его в новой вкладке для управления турниром</p>
+                    </div>
+
+                    <!-- Уровни блайндов -->
+                    <div style="margin: 20px 0; padding: 16px; background: #2a2a2a; border-radius: 8px;">
+                        <h3 style="margin-bottom: 12px;">Уровни блайндов</h3>
+                        <div id="blind-levels-container"></div>
+                        <div id="breaks-container" style="margin-top: 16px;"></div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px;">
+                            <button class="btn" onclick="addBlindLevel()">Добавить уровень</button>
+                            <button class="btn" onclick="addBreak()">Добавить перерыв</button>
+                            <button class="btn" onclick="saveBlindLevels()">Сохранить результаты</button>
+                        </div>
+                    </div>
+
+                    <!-- Управление турниром -->
+                    <div style="margin: 20px 0; padding: 16px; background: #2a2a2a; border-radius: 8px;">
+                        <h3 style="margin-bottom: 12px;">Управление турниром</h3>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button class="btn" id="start-tournament-btn" onclick="startTournament()">Начать</button>
+                            <button class="btn" id="pause-resume-tournament-btn" onclick="togglePauseResume()">Пауза/Продолжить</button>
+                            <button class="btn btn-danger" id="complete-tournament-btn" onclick="completeTournamentManagement()">Завершить турнир</button>
+                        </div>
+                        <div id="tournament-status" style="margin-top: 12px; color: #aaa;"></div>
+                    </div>
+
+                    <!-- Игроки -->
+                    <div style="margin: 20px 0; padding: 16px; background: #2a2a2a; border-radius: 8px;">
+                        <h3 style="margin-bottom: 12px;">Игроки</h3>
+                        <div id="players-management-container"></div>
+                    </div>
+                </div>
+                <div id="management-empty" style="color: #888; margin-top: 12px;">Выберите турнир</div>
+            </div>
+            
+            <!-- Игроки -->
+            <div id="players-tab" class="tab-content">
+                <div class="search-row">
+                    <input type="text" id="search-players" placeholder="Поиск по всем столбцам" oninput="applySearch('players')">
+                </div>
+                <table id="players-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>TG ID Ник</th>
+                            <th>Рейтинг</th>
+                            <th>Кол-во игр (no show)</th>
+                            <th>Статус</th>
+                            <th>Нокауты</th>
+                            <th>Забанен</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div id="player-edit-modal" class="modal-overlay" onclick="if(event.target===this) closePlayerModal()">
+                    <div class="modal-box">
+                        <h3>Редактировать игрока</h3>
+                        <input type="hidden" id="edit-player-id">
+                        <div class="form-group">
+                            <label>Никнейм</label>
+                            <input type="text" id="edit-nickname">
+                        </div>
+                        <div class="form-group">
+                            <label>Рейтинг</label>
+                            <input type="number" id="edit-rating" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Нокауты</label>
+                            <input type="number" id="edit-knockouts" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Кол-во игр (не пришёл)</label>
+                            <input type="number" id="edit-no-show" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label><input type="checkbox" id="edit-banned"> Забанен</label>
+                        </div>
+                        <div class="modal-actions">
+                            <button class="btn" onclick="savePlayer()">Сохранить</button>
+                            <button class="btn btn-secondary" onclick="closePlayerModal()">Отмена</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Регистрации -->
+            <div id="registrations-tab" class="tab-content">
+                <div class="search-row">
+                    <input type="text" id="search-registrations" placeholder="Поиск по всем столбцам" oninput="applySearch('registrations')">
+                </div>
+                <div class="filters-row">
+                    <label>Турнир:</label>
+                    <select id="filter-reg-tournament" onchange="loadRegistrations()">
+                        <option value="">— все —</option>
+                    </select>
+                    <label>Игрок:</label>
+                    <select id="filter-reg-player" onchange="loadRegistrations()">
+                        <option value="">— все —</option>
+                    </select>
+                </div>
+                <button class="btn" onclick="showAddRegistrationForm()">+ Создать регистрацию</button>
+                <div id="add-registration-form" style="display: none; margin: 16px 0; padding: 16px; background: #2a2a2a; border-radius: 8px;">
+                    <h3>Новая регистрация</h3>
+                    <div class="form-group">
+                        <label>Турнир</label>
+                        <select id="new-reg-tournament"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Игрок</label>
+                        <select id="new-reg-player"></select>
+                    </div>
+                    <button class="btn" onclick="createRegistration()">Создать</button>
+                    <button class="btn btn-danger" onclick="hideAddRegistrationForm()">Отмена</button>
+                </div>
+                <table id="registrations-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Турнир</th>
+                            <th>Игрок (TG ID Ник)</th>
+                            <th>Дата регистрации</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- Модерация ников -->
+            <div id="moderation-tab" class="tab-content">
+                <p style="color: #aaa; margin-bottom: 12px;">Заявки на смену никнейма. Одобрить — ник пользователя станет новым. Отклонить — останется старый.</p>
+                <table id="moderation-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>TG ID</th>
+                            <th>Был ник</th>
+                            <th>Новый ник</th>
+                            <th>Дата</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <p id="moderation-empty" style="color: #888; margin-top: 12px; display: none;">Нет заявок на модерации</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'https://pokerkursk.ru/api';
+        const ADMIN_API_URL = 'https://pokerkursk.ru/admin';
+        let authToken = null;
+        let playersData = [];
+        let cacheTournaments = [];
+        let cachePlayers = [];
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text == null ? '' : text;
+            return div.innerHTML;
+        }
+        
+        function auth() { return { 'Authorization': `Bearer ${authToken}` }; }
+        
+        async function login() {
+            const password = document.getElementById('password-input').value;
+            try {
+                const response = await fetch(`${ADMIN_API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    authToken = data.token;
+                    document.getElementById('login-form').style.display = 'none';
+                    document.getElementById('admin-panel').classList.add('active');
+                    loadData();
+                } else {
+                    document.getElementById('login-error').textContent = data.message || 'Неверный пароль';
+                    document.getElementById('login-error').style.display = 'block';
+                }
+            } catch (error) {
+                document.getElementById('login-error').textContent = 'Ошибка подключения';
+                document.getElementById('login-error').style.display = 'block';
+            }
+        }
+        
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            const tabBtn = document.querySelector('.tab[data-tab="' + tabName + '"]');
+            if (tabBtn) tabBtn.classList.add('active');
+            const tabEl = document.getElementById(tabName + '-tab');
+            if (tabEl) tabEl.classList.add('active');
+            if (tabName === 'tournaments') loadTournaments();
+            else if (tabName === 'tournament-management') loadTournamentManagementTab();
+            else if (tabName === 'players') loadPlayers();
+            else if (tabName === 'registrations') loadRegistrations();
+            else if (tabName === 'moderation') loadModerationNicknames();
+        }
+        
+        function loadData() {
+            loadTournaments();
+        }
+        
+        function applySearch(tab) {
+            const inp = document.getElementById('search-' + tab);
+            const sel = tab === 'tournaments' ? '#tournaments-table tbody tr' : (tab === 'players' ? '#players-table tbody tr' : '#registrations-table tbody tr');
+            const q = (inp && inp.value || '').toLowerCase().trim();
+            document.querySelectorAll(sel).forEach(tr => {
+                tr.style.display = !q || tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+            });
+        }
+        
+        async function loadTournaments() {
+            try {
+                const response = await fetch(`${ADMIN_API_URL}/tournaments`, { headers: auth() });
+                const tournaments = await response.json();
+                const tbody = document.querySelector('#tournaments-table tbody');
+                tbody.innerHTML = '';
+                tournaments.forEach(t => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${escapeHtml(t.id)}</td>
+                        <td>${escapeHtml(t.name)}</td>
+                        <td>${escapeHtml(new Date(t.date).toLocaleString('ru-RU'))}</td>
+                        <td>${escapeHtml(t.registered)}/${escapeHtml(t.max_players)}</td>
+                        <td><button class="btn" onclick="viewTournament(${t.id})">Просмотр</button> <button class="btn btn-danger" onclick="deleteTournament(${t.id})">Удалить</button></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                document.getElementById('search-tournaments').value = '';
+            } catch (error) {
+                console.error('Error loading tournaments:', error);
+            }
+        }
+        
+        async function loadPlayers() {
+            try {
+                const response = await fetch(`${ADMIN_API_URL}/players`, { headers: auth() });
+                const players = await response.json();
+                playersData = players;
+                const tbody = document.querySelector('#players-table tbody');
+                tbody.innerHTML = '';
+                players.forEach(p => {
+                    const noShow = p.no_show_count != null ? p.no_show_count : 0;
+                    const status = noShow < 2 ? 'OK' : 'prepayment';
+                    const tgIdNick = (p.telegram_id != null ? p.telegram_id : '') + ' ' + (p.nickname || '');
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${escapeHtml(p.id)}</td>
+                        <td>${escapeHtml(tgIdNick.trim() || '-')}</td>
+                        <td>${escapeHtml(p.rating)}</td>
+                        <td>${escapeHtml(noShow)}</td>
+                        <td>${escapeHtml(status)}</td>
+                        <td>${escapeHtml(p.knockouts)}</td>
+                        <td>${escapeHtml(p.banned ? 'Да' : 'Нет')}</td>
+                        <td>
+                            <button class="btn" onclick="editPlayer(${p.id})">Редактировать</button>
+                            <button class="btn ${p.banned ? '' : 'btn-danger'}" onclick="toggleBan(${p.id}, ${!p.banned})">${p.banned ? 'Разбанить' : 'Забанить'}</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                document.getElementById('search-players').value = '';
+            } catch (error) {
+                console.error('Error loading players:', error);
+            }
+        }
+        
+        function editPlayer(id) {
+            const p = playersData.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('edit-player-id').value = id;
+            document.getElementById('edit-nickname').value = p.nickname || '';
+            document.getElementById('edit-rating').value = p.rating || 0;
+            document.getElementById('edit-knockouts').value = p.knockouts || 0;
+            document.getElementById('edit-no-show').value = p.no_show_count != null ? p.no_show_count : 0;
+            document.getElementById('edit-banned').checked = !!p.banned;
+            document.getElementById('player-edit-modal').classList.add('visible');
+        }
+        
+        function closePlayerModal() {
+            document.getElementById('player-edit-modal').classList.remove('visible');
+        }
+        
+        async function savePlayer() {
+            const id = document.getElementById('edit-player-id').value;
+            const body = {
+                nickname: document.getElementById('edit-nickname').value,
+                rating: parseInt(document.getElementById('edit-rating').value) || 0,
+                knockouts: parseInt(document.getElementById('edit-knockouts').value) || 0,
+                no_show_count: parseInt(document.getElementById('edit-no-show').value) || 0,
+                banned: document.getElementById('edit-banned').checked
+            };
+            try {
+                const r = await fetch(`${ADMIN_API_URL}/players/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json', ...auth() },
+                    body: JSON.stringify(body)
+                });
+                if (r.ok) { closePlayerModal(); loadPlayers(); } else alert('Ошибка сохранения');
+            } catch (e) { alert('Ошибка'); }
+        }
+        
+        async function toggleBan(id, ban) {
+            try {
+                const r = await fetch(`${ADMIN_API_URL}/players/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json', ...auth() },
+                    body: JSON.stringify({ banned: !!ban })
+                });
+                if (r.ok) loadPlayers(); else alert('Ошибка');
+            } catch (e) { alert('Ошибка'); }
+        }
+        
+        async function loadRegistrations() {
+            const tourVal = document.getElementById('filter-reg-tournament')?.value;
+            const plVal = document.getElementById('filter-reg-player')?.value;
+            const params = new URLSearchParams();
+            if (tourVal) params.set('tournament_id', tourVal);
+            if (plVal) params.set('player_id', plVal);
+            const qs = params.toString() ? '?' + params : '';
+            try {
+                const [tRes, pRes, rRes] = await Promise.all([
+                    fetch(`${ADMIN_API_URL}/tournaments`, { headers: auth() }),
+                    fetch(`${ADMIN_API_URL}/players`, { headers: auth() }),
+                    fetch(`${ADMIN_API_URL}/registrations${qs}`, { headers: auth() })
+                ]);
+                const tournaments = await tRes.json();
+                const players = await pRes.json();
+                const regs = await rRes.json();
+                cacheTournaments = tournaments;
+                cachePlayers = players;
+                const tourSel = document.getElementById('filter-reg-tournament');
+                const plSel = document.getElementById('filter-reg-player');
+                tourSel.innerHTML = '<option value="">— все —</option>' + tournaments.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+                plSel.innerHTML = '<option value="">— все —</option>' + players.map(p => `<option value="${p.id}">${escapeHtml((p.telegram_id || '') + ' ' + (p.nickname || ''))}</option>`).join('');
+                if (tourVal) tourSel.value = tourVal;
+                if (plVal) plSel.value = plVal;
+                const tbody = document.querySelector('#registrations-table tbody');
+                tbody.innerHTML = '';
+                regs.forEach(r => {
+                    const pl = (r.player_telegram_id != null ? r.player_telegram_id : '') + ' ' + (r.player_nickname || '');
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${escapeHtml(r.id)}</td>
+                        <td>${escapeHtml(r.tournament_name)}</td>
+                        <td>${escapeHtml(pl.trim() || '-')}</td>
+                        <td>${escapeHtml(r.registered_at ? new Date(r.registered_at).toLocaleString('ru-RU') : '')}</td>
+                        <td><button class="btn btn-danger" onclick="deleteRegistration(${r.id})">Удалить</button></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                const newTour = document.getElementById('new-reg-tournament');
+                const newPl = document.getElementById('new-reg-player');
+                newTour.innerHTML = tournaments.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('');
+                newPl.innerHTML = players.map(p => `<option value="${p.id}">${escapeHtml((p.telegram_id || '') + ' ' + (p.nickname || ''))}</option>`).join('');
+                document.getElementById('search-registrations').value = '';
+            } catch (error) {
+                console.error('Error loading registrations:', error);
+            }
+        }
+        
+        function showAddRegistrationForm() {
+            document.getElementById('add-registration-form').style.display = 'block';
+        }
+        
+        function hideAddRegistrationForm() {
+            document.getElementById('add-registration-form').style.display = 'none';
+        }
+        
+        async function createRegistration() {
+            const tid = document.getElementById('new-reg-tournament').value;
+            const pid = document.getElementById('new-reg-player').value;
+            if (!tid || !pid) { alert('Выберите турнир и игрока'); return; }
+            try {
+                const r = await fetch(`${ADMIN_API_URL}/registrations`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', ...auth() },
+                    body: JSON.stringify({ tournament_id: parseInt(tid), player_id: parseInt(pid) })
+                });
+                const d = await r.json().catch(() => ({}));
+                if (r.ok) { hideAddRegistrationForm(); loadRegistrations(); }
+                else alert(d.detail || 'Ошибка');
+            } catch (e) { alert('Ошибка'); }
+        }
+        
+
+        async function deleteRegistration(id) {
+            if (!confirm('Удалить регистрацию?')) return;
+            try {
+                const r = await fetch(`${ADMIN_API_URL}/registrations/${id}`, { method: 'DELETE', headers: auth() });
+                if (r.ok) loadRegistrations(); else alert('Ошибка');
+            } catch (e) { alert('Ошибка'); }
+        }
+        
+        function showAddTournamentForm() {
+            document.getElementById('add-tournament-form').style.display = 'block';
+        }
+        
+        function hideAddTournamentForm() {
+            document.getElementById('add-tournament-form').style.display = 'none';
+        }
+        
+        async function addTournament() {
+            let d = (document.getElementById('tournament-date').value || '').trim();
+            if (d && d.indexOf('T') < 0) { d = d.replace(' ', 'T'); if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(d)) d += ':00'; }
+            const tournament = {
+                name: document.getElementById('tournament-name').value,
+                description: document.getElementById('tournament-description').value,
+                date: d || document.getElementById('tournament-date').value,
+                address: document.getElementById('tournament-address').value,
+                max_players: parseInt(document.getElementById('tournament-max-players').value, 10) || 50,
+                price: parseInt(document.getElementById('tournament-price').value, 10) || 1200,
+                rebuy_price: parseInt(document.getElementById('tournament-rebuy-price').value, 10) || 0,
+                rules: document.getElementById('tournament-rules').value,
+                points_per_place: document.getElementById('tournament-points-per-place').value || null
+            };
+            try {
+                const response = await fetch(`${ADMIN_API_URL}/tournaments`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', ...auth() },
+                    body: JSON.stringify(tournament)
+                });
+                const data = await response.json().catch(function(){ return {}; });
+                if (response.ok) {
+                    alert('Турнир создан!');
+                    hideAddTournamentForm();
+                    loadTournaments();
+                } else {
+                    var msg = data.detail;
+                    if (Array.isArray(msg) && msg[0] && msg[0].msg) msg = msg[0].msg;
+                    else if (typeof msg !== 'string') msg = 'Ошибка создания турнира';
+                    alert(msg);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Ошибка создания турнира');
+            }
+        }
+        
+        async function viewTournament(id) {
+            try {
+                const r = await fetch(`${ADMIN_API_URL}/tournaments/${id}`, { headers: auth() });
+                if (!r.ok) { alert('Ошибка загрузки'); return; }
+                const t = await r.json();
+                var dateStr = t.date ? new Date(t.date).toLocaleString('ru-RU') : '—';
+                var html = '<p><strong>Название:</strong> ' + escapeHtml(t.name || '—') + '</p>';
+                html += '<p><strong>Описание:</strong> ' + escapeHtml((t.description || '—').substring(0, 500)) + (t.description && t.description.length > 500 ? '…' : '') + '</p>';
+                html += '<p><strong>Дата:</strong> ' + escapeHtml(dateStr) + '</p>';
+                html += '<p><strong>Адрес:</strong> ' + escapeHtml(t.address || '—') + '</p>';
+                html += '<p><strong>Кол-во мест:</strong> ' + escapeHtml(String(t.max_players || '—')) + '</p>';
+                html += '<p><strong>Зарегистрировано:</strong> ' + escapeHtml(String(t.registered != null ? t.registered : '—')) + (t.is_full ? ' <span style="color:#e53935">(заполнен)</span>' : '') + '</p>';
+                html += '<p><strong>Цена (руб):</strong> ' + escapeHtml(String(t.price != null ? t.price : '—')) + '</p>';
+                html += '<p><strong>Правила:</strong> ' + escapeHtml((t.rules || '—').substring(0, 400)) + (t.rules && t.rules.length > 400 ? '…' : '') + '</p>';
+                html += '<p><strong>Баллы за места:</strong> ' + escapeHtml(t.points_per_place || '—') + '</p>';
+                html += '<p><strong>Статус:</strong> ' + escapeHtml(t.status || 'active') + '</p>';
+                document.getElementById('tournament-view-body').innerHTML = html;
+                document.getElementById('tournament-view-modal').classList.add('visible');
+            } catch (e) { console.error('viewTournament', e); alert('Ошибка'); }
+        }
+        function closeTournamentView() { document.getElementById('tournament-view-modal').classList.remove('visible'); }
+
+        async function deleteTournament(id) {
+            if (!confirm('Удалить турнир?')) return;
+            try {
+                const response = await fetch(`${ADMIN_API_URL}/tournaments/${id}`, { method: 'DELETE', headers: auth() });
+                if (response.ok) loadTournaments();
+            } catch (error) { console.error('Error:', error); }
+        }
+
+
+        async function loadModerationNicknames() {
+            const tbody = document.querySelector('#moderation-table tbody');
+            const emptyEl = document.getElementById('moderation-empty');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            if (emptyEl) emptyEl.style.display = 'none';
+            try {
+                const r = await fetch(ADMIN_API_URL + '/moderation/nicknames', { headers: auth() });
+                if (!r.ok) { if (emptyEl) { emptyEl.textContent = 'Ошибка загрузки'; emptyEl.style.display = 'block'; } return; }
+                const list = await r.json();
+                if (!list || !list.length) {
+                    if (emptyEl) { emptyEl.textContent = 'Нет заявок на модерации'; emptyEl.style.display = 'block'; }
+                    return;
+                }
+                list.forEach(function(row) {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = '<td>' + escapeHtml(row.id) + '</td><td>' + escapeHtml(row.telegram_id != null ? row.telegram_id : '') + '</td><td>' + escapeHtml(row.old_nickname || '') + '</td><td>' + escapeHtml(row.new_nickname || '') + '</td><td>' + escapeHtml(row.created_at ? new Date(row.created_at).toLocaleString('ru-RU') : '') + '</td><td><button class="btn" onclick="approveNickname(' + row.id + ')">Одобрить</button> <button class="btn btn-danger" onclick="rejectNickname(' + row.id + ')">Отклонить</button></td>';
+                    tbody.appendChild(tr);
+                });
+            } catch (e) {
+                if (emptyEl) { emptyEl.textContent = 'Ошибка загрузки'; emptyEl.style.display = 'block'; }
+            }
+        }
+
+        async function approveNickname(id) {
+            try {
+                const r = await fetch(ADMIN_API_URL + '/moderation/nicknames/' + id + '/approve', { method: 'POST', headers: auth() });
+                const d = await r.json().catch(() => ({}));
+                if (r.ok) { loadModerationNicknames(); alert(d.message || 'Одобрено'); }
+                else alert(d.message || d.detail || 'Ошибка');
+            } catch (e) { alert('Ошибка'); }
+        }
+
+        async function rejectNickname(id) {
+            try {
+                const r = await fetch(ADMIN_API_URL + '/moderation/nicknames/' + id + '/reject', { method: 'POST', headers: auth() });
+                const d = await r.json().catch(() => ({}));
+                if (r.ok) { loadModerationNicknames(); alert(d.message || 'Отклонено'); }
+                else alert(d.message || d.detail || 'Ошибка');
+            } catch (e) { alert('Ошибка'); }
+        }
+
+        // Управление турниром
+        let managementTournamentId = null;
+        let blindLevels = [];
+        let tournamentState = null;
+        let breaks = []; // Массив перерывов: [{after_level: 3, duration: 15}, ...]
+
+        async function loadTournamentManagementTab() {
+            try {
+                const r = await fetch(`${ADMIN_API_URL}/tournaments`, { headers: auth() });
+                const list = await r.json();
+                // Фильтруем только активные турниры (не завершенные)
+                const activeList = (list || []).filter(t => (t.status || 'active') !== 'completed');
+                const sel = document.getElementById('management-tournament');
+                sel.innerHTML = '<option value="">— выберите турнир —</option>' + activeList.map(function(t){ return '<option value="' + t.id + '">' + escapeHtml(t.name) + ' (' + (t.status || 'active') + ')</option>'; }).join('');
+                const val = sel.value;
+                if (val) loadTournamentManagement();
+                else {
+                    document.getElementById('management-panel').style.display = 'none';
+                    document.getElementById('management-empty').style.display = 'block';
+                }
+            } catch (e) { console.error('loadTournamentManagementTab', e); }
+        }
+
+        async function loadTournamentManagement() {
+            const tid = document.getElementById('management-tournament').value;
+            if (!tid) {
+                document.getElementById('management-panel').style.display = 'none';
+                document.getElementById('management-empty').style.display = 'block';
+                return;
+            }
+            managementTournamentId = parseInt(tid, 10);
+            try {
+                const [tRes, stateRes] = await Promise.all([
+                    fetch(`${ADMIN_API_URL}/tournaments/${tid}`, { headers: auth() }),
+                    fetch(`${ADMIN_API_URL}/tournaments/${tid}/state`, { headers: auth() }).catch(() => null)
+                ]);
+                const tournament = await tRes.json();
+                if (stateRes && stateRes.ok) {
+                    tournamentState = await stateRes.json();
+                }
+                
+                // Загрузить уровни блайндов
+                const levelsRes = await fetch(`${ADMIN_API_URL}/tournaments/${tid}/blind-levels`, { headers: auth() }).catch(() => null);
+                if (levelsRes && levelsRes.ok) {
+                    const data = await levelsRes.json();
+                    blindLevels = data.levels || [];
+                    // Поддержка старого формата (один перерыв) и нового (массив перерывов)
+                    if (data.breaks && Array.isArray(data.breaks)) {
+                        breaks = data.breaks;
+                    } else if (data.break_duration !== undefined && data.break_every_levels !== undefined) {
+                        // Конвертируем старый формат в новый
+                        breaks = [{ after_level: data.break_every_levels || 3, duration: data.break_duration || 15 }];
+                    } else {
+                        breaks = [];
+                    }
+                } else {
+                    blindLevels = [];
+                    breaks = [];
+                }
+                
+                // Загрузить URL
+                const urlRes = await fetch(`${ADMIN_API_URL}/tournaments/${tid}/url`, { headers: auth() }).catch(() => null);
+                if (urlRes && urlRes.ok) {
+                    const urlData = await urlRes.json();
+                    document.getElementById('tournament-url').value = urlData.url || '';
+                }
+                
+                renderBlindLevels();
+                loadPlayersManagement();
+                updateTournamentControls();
+                
+                document.getElementById('management-panel').style.display = 'block';
+                document.getElementById('management-empty').style.display = 'none';
+            } catch (e) { console.error('loadTournamentManagement', e); alert('Ошибка загрузки'); }
+        }
+
+        function renderBlindLevels() {
+            const container = document.getElementById('blind-levels-container');
+            const breaksContainer = document.getElementById('breaks-container');
+            container.innerHTML = '';
+            breaksContainer.innerHTML = '';
+            
+            if (blindLevels.length === 0) {
+                blindLevels = [{ small_blind: 25, big_blind: 50, ante: 0, duration: 27 }];
+            }
+            
+            // Создаем объединенный список элементов в правильном порядке
+            const items = [];
+            
+            // Проходим по всем уровням
+            blindLevels.forEach((level, idx) => {
+                const levelNum = idx + 1;
+                
+                // Добавляем уровень
+                items.push({
+                    type: 'level',
+                    index: idx,
+                    levelNum: levelNum,
+                    data: level
+                });
+                
+                // Находим все перерывы, которые должны идти после этого уровня
+                const breaksAfterThisLevel = breaks
+                    .map((br, breakIdx) => ({ break: br, index: breakIdx }))
+                    .filter(({ break: br }) => (br.after_level || 3) === levelNum)
+                    .sort((a, b) => {
+                        // Если несколько перерывов после одного уровня, сортируем по индексу
+                        return a.index - b.index;
+                    });
+                
+                // Добавляем перерывы после уровня
+                breaksAfterThisLevel.forEach(({ break: br, index: breakIdx }) => {
+                    items.push({
+                        type: 'break',
+                        index: breakIdx,
+                        levelNum: levelNum,
+                        data: br
+                    });
+                });
+            });
+            
+            // Рендерим объединенный список
+            items.forEach((item, displayIdx) => {
+                const div = document.createElement('div');
+                div.style.cssText = 'display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; padding: 8px; background: ' + (item.type === 'break' ? '#2a1a1a' : '#1a1a1a') + '; border-radius: 6px;';
+                
+                if (item.type === 'level') {
+                    const level = item.data;
+                    div.innerHTML = `
+                        <span style="min-width: 80px; font-weight: bold;">Уровень ${item.index + 1}:</span>
+                        <label>Малый:</label>
+                        <input type="number" class="blind-small" data-idx="${item.index}" value="${level.small_blind || 25}" min="0" style="width: 80px; padding: 6px; background: #1a1a1a; border: 1px solid #444; border-radius: 6px; color: #fff;">
+                        <label>Большой:</label>
+                        <input type="number" class="blind-big" data-idx="${item.index}" value="${level.big_blind || 50}" min="0" style="width: 80px; padding: 6px; background: #1a1a1a; border: 1px solid #444; border-radius: 6px; color: #fff;">
+                        <label>Анте:</label>
+                        <input type="number" class="blind-ante" data-idx="${item.index}" value="${level.ante || 0}" min="0" style="width: 80px; padding: 6px; background: #1a1a1a; border: 1px solid #444; border-radius: 6px; color: #fff;">
+                        <label>Время (мин):</label>
+                        <input type="number" class="blind-duration" data-idx="${item.index}" value="${level.duration || 27}" min="1" style="width: 80px; padding: 6px; background: #1a1a1a; border: 1px solid #444; border-radius: 6px; color: #fff;">
+                        <button class="btn btn-danger" onclick="removeBlindLevel(${item.index})" style="padding: 6px 12px;">Удалить</button>
+                    `;
+                } else {
+                    const br = item.data;
+                    div.innerHTML = `
+                        <span style="min-width: 80px; font-weight: bold; color: #FFD54F;">Перерыв ${item.index + 1}:</span>
+                        <label>После уровня:</label>
+                        <input type="number" class="break-after-level" data-idx="${item.index}" value="${br.after_level || 3}" min="1" style="width: 80px; padding: 6px; background: #1a1a1a; border: 1px solid #444; border-radius: 6px; color: #fff;">
+                        <label>Длительность (мин):</label>
+                        <input type="number" class="break-duration" data-idx="${item.index}" value="${br.duration || 15}" min="1" style="width: 80px; padding: 6px; background: #1a1a1a; border: 1px solid #444; border-radius: 6px; color: #fff;">
+                        <button class="btn btn-danger" onclick="removeBreak(${item.index})" style="padding: 6px 12px;">Удалить</button>
+                    `;
+                }
+                
+                container.appendChild(div);
+            });
+        }
+
+        function addBlindLevel() {
+            blindLevels.push({ small_blind: 50, big_blind: 100, ante: 0, duration: 27 });
+            renderBlindLevels();
+        }
+
+        function removeBlindLevel(idx) {
+            if (blindLevels.length <= 1) { alert('Должен быть хотя бы один уровень'); return; }
+            blindLevels.splice(idx, 1);
+            renderBlindLevels();
+        }
+
+        function addBreak() {
+            breaks.push({ after_level: 3, duration: 15 });
+            renderBlindLevels();
+        }
+
+        function removeBreak(idx) {
+            breaks.splice(idx, 1);
+            renderBlindLevels();
+        }
+
+        async function saveBlindLevels() {
+            if (!managementTournamentId) return;
+            const levels = [];
+            document.querySelectorAll('.blind-small').forEach((inp, idx) => {
+                levels.push({
+                    small_blind: parseInt(inp.value) || 0,
+                    big_blind: parseInt(document.querySelector(`.blind-big[data-idx="${idx}"]`).value) || 0,
+                    ante: parseInt(document.querySelector(`.blind-ante[data-idx="${idx}"]`).value) || 0,
+                    duration: parseInt(document.querySelector(`.blind-duration[data-idx="${idx}"]`).value) || 27
+                });
+            });
+            
+            // Собираем перерывы
+            const breaksArray = [];
+            document.querySelectorAll('.break-after-level').forEach((inp, idx) => {
+                breaksArray.push({
+                    after_level: parseInt(inp.value) || 3,
+                    duration: parseInt(document.querySelector(`.break-duration[data-idx="${idx}"]`).value) || 15
+                });
+            });
+            
+            try {
+                const r = await fetch(`${ADMIN_API_URL}/tournaments/${managementTournamentId}/blind-levels`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', ...auth() },
+                    body: JSON.stringify({ levels, breaks: breaksArray })
+                });
+                if (r.ok) { 
+                    alert('Результаты сохранены'); 
+                    blindLevels = levels;
+                    breaks = breaksArray;
+                }
+                else alert('Ошибка сохранения');
+            } catch (e) { alert('Ошибка'); }
+        }
+
+        async function generateTournamentUrl() {
+            if (!managementTournamentId) { alert('Выберите турнир'); return; }
+            try {
+                const r = await fetch(`${ADMIN_API_URL}/tournaments/${managementTournamentId}/url`, {
+                    method: 'POST',
+                    headers: auth()
+                });
+                const data = await r.json();
+                if (r.ok && data.url) {
+                    document.getElementById('tournament-url').value = data.url;
+                    alert('URL сгенерирован');
+                } else alert('Ошибка генерации URL');
+            } catch (e) { alert('Ошибка'); }
+        }
+
+        function copyTournamentUrl() {
+            const urlInput = document.getElementById('tournament-url');
+            urlInput.select();
+            document.execCommand('copy');
+            alert('URL скопирован');
+        }
+
+        async function loadPlayersManagement() {
+            if (!managementTournamentId) return;
+            try {
+                const [participantsRes, queueRes, tournamentRes, eliminationsRes] = await Promise.all([
+                    fetch(`${ADMIN_API_URL}/tournaments/${managementTournamentId}/participants`, { headers: auth() }),
+                    fetch(`${ADMIN_API_URL}/tournaments/${managementTournamentId}/queue`, { headers: auth() }).catch(() => null),
+                    fetch(`${ADMIN_API_URL}/tournaments/${managementTournamentId}`, { headers: auth() }),
+                    fetch(`${ADMIN_API_URL}/tournaments/${managementTournamentId}/eliminations`, { headers: auth() }).catch(() => null)
+                ]);
+                const participants = await participantsRes.json();
+                const queue = queueRes && queueRes.ok ? await queueRes.json() : [];
+                const tournament = await tournamentRes.json();
+                const eliminations = eliminationsRes && eliminationsRes.ok ? await eliminationsRes.json() : [];
+                
+                // Создать мапу: player_id -> место вылета
+                const eliminationMap = {};
+                eliminations.forEach(e => {
+                    eliminationMap[e.player_id] = e.place;
+                });
+                
+                const container = document.getElementById('players-management-container');
+                container.innerHTML = '<h4>Участники:</h4>';
+                const participantsList = document.createElement('div');
+                participantsList.style.cssText = 'margin-bottom: 20px;';
+                
+                participants.forEach(p => {
+                    const playerDiv = document.createElement('div');
+                    playerDiv.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 8px; background: #1a1a1a; border-radius: 6px; margin-bottom: 4px;';
+                    
+                    const eliminationPlace = eliminationMap[p.player_id];
+                    if (eliminationPlace !== undefined) {
+                        // Игрок вылетел - показываем номер места
+                        playerDiv.innerHTML = `
+                            <span>${escapeHtml(p.nickname || 'id:' + p.player_id)}</span>
+                            <span style="font-weight: bold; color: #ff4444;">Вылетел ${eliminationPlace}</span>
+                        `;
+                    } else {
+                        // Игрок не вылетел - показываем кнопки
+                        playerDiv.innerHTML = `
+                            <span>${escapeHtml(p.nickname || 'id:' + p.player_id)}</span>
+                            <div>
+                                <button class="btn" onclick="markRebuy(${p.player_id})" style="padding: 4px 8px; font-size: 12px;">Докупил</button>
+                                <button class="btn btn-danger" onclick="markEliminated(${p.player_id})" style="padding: 4px 8px; font-size: 12px; margin-left: 4px;">Вылетел</button>
+                            </div>
+                        `;
+                    }
+                    participantsList.appendChild(playerDiv);
+                });
+                container.appendChild(participantsList);
+                
+                if (queue.length > 0) {
+                    const queueTitle = document.createElement('h4');
+                    queueTitle.textContent = 'Очередь:';
+                    container.appendChild(queueTitle);
+                    const queueList = document.createElement('div');
+                    queue.forEach(q => {
+                        const queueDiv = document.createElement('div');
+                        queueDiv.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 8px; background: #1a1a1a; border-radius: 6px; margin-bottom: 4px;';
+                        
+                        const eliminationPlace = eliminationMap[q.player_id];
+                        if (eliminationPlace !== undefined) {
+                            // Игрок вылетел - показываем номер места
+                            queueDiv.innerHTML = `
+                                <span>${escapeHtml(q.nickname || 'id:' + q.player_id)}</span>
+                                <span style="font-weight: bold; color: #ff4444;">Вылетел ${eliminationPlace}</span>
+                            `;
+                        } else {
+                            // Игрок не вылетел - показываем кнопки
+                            queueDiv.innerHTML = `
+                                <span>${escapeHtml(q.nickname || 'id:' + q.player_id)}</span>
+                                <div>
+                                    <button class="btn" onclick="markRebuy(${q.player_id})" style="padding: 4px 8px; font-size: 12px;">Докупил</button>
+                                    <button class="btn btn-danger" onclick="markEliminated(${q.player_id})" style="padding: 4px 8px; font-size: 12px; margin-left: 4px;">Вылетел</button>
+                                </div>
+                            `;
+                        }
+                        queueList.appendChild(queueDiv);
+                    });
+                    container.appendChild(queueList);
+                }
+            } catch (e) { console.error('loadPlayersManagement', e); }
+        }
+
+        async function markRebuy(playerId) {
+            if (!managementTournamentId) return;
+            try {
+                const r = await fetch(`${ADMIN_API_URL}/tournaments/${managementTournamentId}/rebuy`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', ...auth() },
+                    body: JSON.stringify({ player_id: playerId })
+                });
+                if (r.ok) { alert('Докуп зафиксирован'); loadPlayersManagement(); }
+                else alert('Ошибка');
+            } catch (e) { alert('Ошибка'); }
+        }
+
+        async function markEliminated(playerId) {
+            if (!managementTournamentId) return;
+            try {
+                const tournamentRes = await fetch(`${ADMIN_API_URL}/tournaments/${managementTournamentId}`, { headers: auth() });
+                const tournament = await tournamentRes.json();
+                const rebuyRes = await fetch(`${ADMIN_API_URL}/tournaments/${managementTournamentId}/rebuy-count/${playerId}`, { headers: auth() }).catch(() => null);
+                const rebuyData = rebuyRes && rebuyRes.ok ? await rebuyRes.json() : { count: 0 };
+                
+                const rebuyPrice = tournament.rebuy_price || 0;
+                const rebuyCount = rebuyData.count || 0;
+                const totalRebuy = rebuyCount * rebuyPrice;
+                const total = tournament.price + totalRebuy;
+                
+                const modal = document.createElement('div');
+                modal.className = 'modal-overlay visible';
+                modal.style.cssText = 'display: flex; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 2000; align-items: center; justify-content: center;';
+                modal.innerHTML = `
+                    <div class="modal-box" style="max-width: 400px;">
+                        <h3>Мини-смета</h3>
+                        <div style="margin: 16px 0;">
+                            <p>Вход за турнир: ${tournament.price} руб</p>
+                            <p>Кол-во докупов: ${rebuyCount}</p>
+                            <p>Цена докупа: ${rebuyPrice} руб</p>
+                            <p style="font-weight: bold; margin-top: 12px; font-size: 18px;">Итого: ${total} руб</p>
+                        </div>
+                        <div class="modal-actions">
+                            <button class="btn" onclick="confirmElimination(${playerId}, true)">Оплатил</button>
+                            <button class="btn btn-secondary" onclick="confirmElimination(${playerId}, false)">Отмена</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                window.confirmElimination = async function(pid, confirmed) {
+                    document.body.removeChild(modal);
+                    if (!confirmed) return;
+                    try {
+                        const r = await fetch(`${ADMIN_API_URL}/tournaments/${managementTournamentId}/eliminate`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', ...auth() },
+                            body: JSON.stringify({ player_id: pid })
+                        });
+                        if (r.ok) { alert('Игрок отмечен как вылетевший'); loadPlayersManagement(); }
+                        else alert('Ошибка');
+                    } catch (e) { alert('Ошибка'); }
+                };
+            } catch (e) { alert('Ошибка'); }
+        }
+
+        function updateTournamentControls() {
+            if (!tournamentState) {
+                document.getElementById('start-tournament-btn').style.display = 'inline-block';
+                document.getElementById('pause-resume-tournament-btn').style.display = 'inline-block';
+                document.getElementById('pause-resume-tournament-btn').textContent = 'Пауза/Продолжить';
+                document.getElementById('tournament-status').textContent = 'Турнир не начат';
+                return;
+            }
+            const status = tournamentState.status || 'not_started';
+            if (status === 'not_started') {
+                document.getElementById('start-tournament-btn').style.display = 'inline-block';
+                document.getElementById('pause-resume-tournament-btn').style.display = 'inline-block';
+                document.getElementById('pause-resume-tournament-btn').textContent = 'Пауза/Продолжить';
+                document.getElementById('tournament-status').textContent = 'Турнир не начат';
+            } else if (status === 'paused') {
+                document.getElementById('start-tournament-btn').style.display = 'none';
+                document.getElementById('pause-resume-tournament-btn').style.display = 'inline-block';
+                document.getElementById('pause-resume-tournament-btn').textContent = 'Продолжить';
+                document.getElementById('tournament-status').textContent = 'Турнир на паузе';
+            } else if (status === 'running') {
+                document.getElementById('start-tournament-btn').style.display = 'none';
+                document.getElementById('pause-resume-tournament-btn').style.display = 'inline-block';
+                document.getElementById('pause-resume-tournament-btn').textContent = 'Пауза';
+                document.getElementById('tournament-status').textContent = 'Турнир идёт';
+            }
+        }
+
+        async function startTournament() {
+            if (!managementTournamentId) return;
+            if (!confirm('Начать турнир? Регистрация будет закрыта.')) return;
+            try {
+                const r = await fetch(`${ADMIN_API_URL}/tournaments/${managementTournamentId}/start`, {
+                    method: 'POST',
+                    headers: auth()
+                });
+                if (r.ok) {
+                    alert('Турнир начат');
+                    await loadTournamentManagement();
+                } else alert('Ошибка');
+            } catch (e) { alert('Ошибка'); }
+        }
+
+        async function togglePauseResume() {
+            if (!managementTournamentId) return;
+            if (!tournamentState) return;
+            const status = tournamentState.status || 'not_started';
+            try {
+                let r;
+                if (status === 'paused') {
+                    r = await fetch(`${ADMIN_API_URL}/tournaments/${managementTournamentId}/resume`, {
+                        method: 'POST',
+                        headers: auth()
+                    });
+                    if (r.ok) {
+                        alert('Турнир продолжен');
+                        await loadTournamentManagement();
+                    } else alert('Ошибка');
+                } else if (status === 'running') {
+                    r = await fetch(`${ADMIN_API_URL}/tournaments/${managementTournamentId}/pause`, {
+                        method: 'POST',
+                        headers: auth()
+                    });
+                    if (r.ok) {
+                        alert('Турнир на паузе');
+                        await loadTournamentManagement();
+                    } else alert('Ошибка');
+                }
+            } catch (e) { alert('Ошибка'); }
+        }
+
+        async function completeTournamentManagement() {
+            if (!managementTournamentId) return;
+            if (!confirm('Завершить турнир? URL перестанет быть действительным, баллы будут зачислены согласно местам (места инвертируются: первый вылетел = последнее место).')) return;
+            try {
+                const r = await fetch(`${ADMIN_API_URL}/tournaments/${managementTournamentId}/complete-management`, {
+                    method: 'POST',
+                    headers: auth()
+                });
+                if (r.ok) {
+                    alert('Турнир завершён');
+                    await loadTournamentManagementTab();
+                } else alert('Ошибка');
+            } catch (e) { alert('Ошибка'); }
+        }
+    </script>
+</body>
+</html>

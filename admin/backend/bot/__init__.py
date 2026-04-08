@@ -1,0 +1,3 @@
+"""
+Telegram бот для PockerKursk
+"""

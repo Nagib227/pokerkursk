@@ -1,0 +1,32 @@
+/* Q&A Page — в стиле Check Check */
+.qa-page-title {
+    font-size: 26px;
+    font-weight: 800;
+    font-family: 'Unbounded', sans-serif;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+    letter-spacing: 0.02em;
+}
+
+.qa-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.qa-item {
+    padding: 0;
+}
+
+.qa-question {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+}
+
+.qa-answer {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text-secondary);
+}

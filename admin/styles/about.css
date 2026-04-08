@@ -1,0 +1,77 @@
+/* About Page — в стиле Check Check (отступ сверху из common .content) */
+
+.about-page-title {
+    font-size: 22px;
+    font-weight: 800;
+    font-family: 'Unbounded', sans-serif;
+    color: var(--text-primary);
+    margin-bottom: 20px;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+}
+
+.about-hero {
+    background: var(--bg-card);
+    border-radius: var(--border-radius);
+    padding: 24px 20px;
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.playing-cards-wrap {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.about-hero .card {
+    background: rgba(255,255,255,0.08);
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.club-name {
+    font-size: 20px;
+    font-weight: 800;
+    font-family: 'Unbounded', sans-serif;
+    color: var(--accent-red);
+    letter-spacing: 0.12em;
+}
+
+.content-title {
+    font-size: 18px;
+    font-weight: 700;
+    font-family: 'Unbounded', sans-serif;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    margin-top: 8px;
+    letter-spacing: 0.02em;
+}
+
+.rules-intro {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    line-height: 1.5;
+}
+
+.rules-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.rule-text {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text-primary);
+}
+
+.rule-text strong {
+    color: var(--text-primary);
+    font-weight: 700;
+}

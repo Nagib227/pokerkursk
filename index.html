@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>PockerKursk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/common.css?v=20241220">
+    <link rel="stylesheet" href="styles/home.css?v=20232442441220">
+    <link rel="stylesheet" href="styles/agreement.css?v=20232442441220">
+    <link rel="stylesheet" href="styles/rating.css?v=20232442441220">
+    <link rel="stylesheet" href="styles/qa.css?v=20232442441220">
+    <link rel="stylesheet" href="styles/profile.css?v=20232442441220">
+    <link rel="stylesheet" href="styles/tournament-detail.css?v=20232442441220">
+    <link rel="stylesheet" href="styles/about.css?v=20232442441220">
+    <!-- Предзагрузка главной (приоритет), префетч соглашения и рейтинга -->
+    <link rel="preload" href="pages/home.html" as="fetch" crossorigin>
+    <link rel="prefetch" href="pages/agreement.html">
+    <link rel="prefetch" href="pages/rating.html">
+    <style>
+        /* Индикатор загрузки для iOS */
+        #loading-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #0d0d0d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.3s ease;
+        }
+        .loader {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #333;
+            border-top: 4px solid #d32f2f;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body style="background: #0d0d0d; margin: 0; padding: 0;">
+    <!-- SVG-спрайт: фишка, трофей, иконки (референс) -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+        <defs>
+            <!-- Ромб в круге с красной обводкой — для плашек турниров (как на странице «Турниры») -->
+            <symbol id="icon-diamond-circle" viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="36" fill="none" stroke="#E53935" stroke-width="2"/>
+                <path d="M40 16 L56 40 L40 64 L24 40 Z" fill="rgba(255,255,255,0.95)"/>
+            </symbol>
+            <!-- Фишка: премиум, зазубрины по краю, алмаз, обводка -->
+            <symbol id="icon-chip" viewBox="0 0 80 80">
+                <defs>
+                    <linearGradient id="chip-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#2a2a2e"/>
+                        <stop offset="50%" stop-color="#1a1a1c"/>
+                        <stop offset="100%" stop-color="#252528"/>
+                    </linearGradient>
+                    <linearGradient id="chip-edge" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#E53935"/>
+                        <stop offset="100%" stop-color="#B71C1C"/>
+                    </linearGradient>
+                </defs>
+                <!-- Зазубрины по краю (как у покерной фишки) -->
+                <g fill="url(#chip-bg)" stroke="url(#chip-edge)" stroke-width="2.2">
+                    <circle cx="40" cy="40" r="35"/>
+                </g>
+                <!-- Внутренний кант -->
+                <circle cx="40" cy="40" r="31" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+                <!-- Алмаз в центре -->
+                <path d="M40 16 L56 40 L40 64 L24 40 Z" fill="rgba(255,255,255,0.92)"/>
+                <path d="M40 24 L50 40 L40 56 L30 40 Z" fill="rgba(255,255,255,0.35)"/>
+            </symbol>
+            <!-- Трофей: чаша, ножка, основание -->
+            <symbol id="icon-trophy" viewBox="0 0 64 80">
+                <defs>
+                    <linearGradient id="trophy-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#323236"/>
+                        <stop offset="100%" stop-color="#0d0d0d"/>
+                    </linearGradient>
+                    <linearGradient id="trophy-shine" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="rgba(255,255,255,0.1)"/>
+                        <stop offset="60%" stop-color="transparent"/>
+                    </linearGradient>
+                </defs>
+                <!-- Чаша: трапеция -->
+                <path d="M14 6h36l-4 28H18l-4-28z" fill="url(#trophy-bg)"/>
+                <path d="M18 10h28l-2 20H20l-2-20z" fill="url(#trophy-shine)"/>
+                <!-- Ножка -->
+                <rect x="26" y="34" width="12" height="22" fill="url(#trophy-bg)"/>
+                <!-- Основание -->
+                <path d="M18 56h28v5H18z" fill="url(#trophy-bg)"/>
+                <rect x="22" y="60" width="20" height="3" fill="#0d0d0d"/>
+            </symbol>
+            <!-- Пин (красный), мягкие края -->
+            <symbol id="icon-pin" viewBox="0 0 24 24">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#E53935"/>
+                <circle cx="12" cy="9" r="2.5" fill="#fff"/>
+            </symbol>
+            <!-- Люди: round caps -->
+            <symbol id="icon-people" viewBox="0 0 24 24">
+                <circle cx="9" cy="7" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="15" cy="7" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M4 20v-2c0-2.2 2.2-4 5-4s5 1.8 5 4v2M14 20v-2c0-1.1-.9-2-2-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </symbol>
+            <!-- Часы: round -->
+            <symbol id="icon-clock" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M12 7v5l3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </symbol>
+            <!-- Звезда (золотая), лёгкий градиент -->
+            <symbol id="icon-star" viewBox="0 0 24 24">
+                <defs>
+                    <linearGradient id="star-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFD54F"/>
+                        <stop offset="100%" stop-color="#FFA000"/>
+                    </linearGradient>
+                </defs>
+                <path d="M12 2l3 7h7l-5.5 5 2 7-6.5-4.5L5.5 21l2-7L2 9h7z" fill="url(#star-grad)"/>
+            </symbol>
+            <!-- Дом: round join -->
+            <symbol id="icon-home" viewBox="0 0 24 24">
+                <path d="M12 3l9 7v11H14v-6h-4v6H3V10z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            </symbol>
+            <!-- Трофей для нав: чёткий силуэт -->
+            <symbol id="icon-trophy-nav" viewBox="0 0 24 24">
+                <path d="M8 4h8v4c0 3-1.5 5.5-4 6.5v3h4v2H8v-2h4v-3c-2.5-1-4-3.5-4-6.5V4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M6 8H4c-1 0-2 .8-2 2v2h2M18 8h2c1 0 2 .8 2 2v2h-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M12 14.5v3M9 20h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </symbol>
+            <!-- Профиль: round -->
+            <symbol id="icon-user" viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M5 20v-2c0-2.2 2.2-4 5-4s5 1.8 5 4v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </symbol>
+            <!-- Стрелка влево (назад) -->
+            <symbol id="icon-arrow-left" viewBox="0 0 24 24">
+                <path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </symbol>
+            <!-- Шеврон вниз -->
+            <symbol id="icon-chevron-down" viewBox="0 0 24 24">
+                <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </symbol>
+            <!-- Три точки (меню) -->
+            <symbol id="icon-dots" viewBox="0 0 24 24">
+                <circle cx="12" cy="6" r="1.5" fill="currentColor"/>
+                <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+                <circle cx="12" cy="18" r="1.5" fill="currentColor"/>
+            </symbol>
+            <!-- Инфо (i в круге) -->
+            <symbol id="icon-info" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M12 16v-4M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </symbol>
+            <!-- Карандаш (редактировать) -->
+            <symbol id="icon-pencil" viewBox="0 0 24 24">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </symbol>
+            <!-- Крестик (отмена) -->
+            <symbol id="icon-close" viewBox="0 0 24 24">
+                <path d="M18 6L6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </symbol>
+            <!-- Галочка (сохранить) -->
+            <symbol id="icon-check" viewBox="0 0 24 24">
+                <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </symbol>
+            <!-- Декоративная стопка фишек (2 в ряд) -->
+            <symbol id="icon-chips-deco" viewBox="0 0 100 50">
+                <defs>
+                    <linearGradient id="deco-chip-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#2a2a2e"/>
+                        <stop offset="100%" stop-color="#1a1a1c"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="30" cy="25" r="22" fill="url(#deco-chip-bg)" stroke="#E53935" stroke-width="2"/>
+                <circle cx="70" cy="25" r="22" fill="url(#deco-chip-bg)" stroke="#E53935" stroke-width="2"/>
+            </symbol>
+        </defs>
+    </svg>
+    <!-- Индикатор загрузки -->
+    <div id="loading-indicator">
+        <div class="loader"></div>
+    </div>
+    <!-- Контейнер для загрузки страниц -->
+    <div id="app-container"></div>
+
+    <!-- Нижняя навигация: вынесена из страниц, чтобы индикатор не пересоздавался — плавная CSS‑анимация на iOS -->
+    <nav class="bottom-nav" id="app-bottom-nav">
+        <button class="nav-item active" data-page="home" data-load-page="home">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><use href="#icon-home"/></svg></span>
+            <span class="nav-label">Главная</span>
+        </button>
+        <button class="nav-item" data-page="tournaments" data-load-page="tournaments">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><use href="#icon-trophy-nav"/></svg></span>
+            <span class="nav-label">Турниры</span>
+        </button>
+        <button class="nav-item" data-page="profile" data-load-page="profile">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><use href="#icon-user"/></svg></span>
+            <span class="nav-label">Профиль</span>
+        </button>
+    </nav>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="app.js?v=20241220"></script>
+</body>
+</html>

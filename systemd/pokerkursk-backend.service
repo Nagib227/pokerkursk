@@ -1,0 +1,15 @@
+[Unit]
+Description=PockerKursk Backend API
+After=network.target
+
+[Service]
+Type=simple
+User=pokerkursk
+WorkingDirectory=/home/pokerkursk/pokerkursk/backend
+Environment="PATH=/home/pokerkursk/pokerkursk/backend/venv/bin"
+ExecStart=/home/pokerkursk/pokerkursk/backend/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,205 @@
+/* Rating Page — в стиле Check Check */
+.rating-page-title {
+    font-size: 26px;
+    font-weight: 800;
+    font-family: 'Unbounded', sans-serif;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    letter-spacing: 0.04em;
+}
+
+.rating-page-subtitle {
+    font-size: 24px;
+    font-weight: 800;
+    font-family: 'Unbounded', sans-serif;
+    color: var(--text-primary);
+    margin-bottom: 20px;
+    letter-spacing: 0.06em;
+    margin-left: 8px;
+}
+
+.rating-filters {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.filter-select {
+    width: 100%;
+    max-width: 280px;
+    padding: 12px 14px;
+    background: var(--bg-card);
+    border: none;
+    border-radius: 14px;
+    color: var(--text-primary);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.rating-period-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.filter-tab {
+    flex: 1;
+    background: var(--bg-card);
+    border: none;
+    color: var(--text-secondary);
+    padding: 12px 10px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.filter-tab.active {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--text-primary);
+}
+
+.rating-filters-secondary {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.filter-dropdown {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-card);
+    border: none;
+    color: var(--text-primary);
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    cursor: pointer;
+    justify-content: center;
+}
+
+.filter-dropdown:active {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.filter-icon {
+    font-size: 14px;
+}
+
+.filter-dropdown .filter-icon--pin {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+.leaderboard {
+    background: transparent;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+}
+
+.leaderboard-header {
+    display: grid;
+    grid-template-columns: 0.6fr 2fr 1fr;
+    gap: 8px;
+    padding: 14px 16px;
+    background: var(--accent-red);
+    color: #fff;
+}
+
+.header-col {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.header-col.col-place { text-align: left; }
+.header-col.col-nick { text-align: left; }
+.header-col.col-points { text-align: right; }
+.header-col.col-ko { text-align: center; }
+.header-col.col-rating { text-align: right; }
+
+.header-col.sortable {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+}
+
+.header-col.col-ko.sortable { justify-content: center; }
+.header-col.col-rating.sortable { justify-content: flex-end; }
+
+.sort-icon {
+    font-size: 11px;
+    opacity: 0.9;
+}
+
+.sort-icon.sort-up {
+    color: rgba(255,255,255,0.95);
+}
+
+.leaderboard-body {
+    max-height: 55vh;
+    overflow-y: auto;
+}
+
+.leaderboard-item {
+    display: grid;
+    grid-template-columns: 0.6fr 2fr 1fr;
+    gap: 8px;
+    align-items: center;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background: var(--bg-dark);
+}
+
+.leaderboard-item:nth-child(even) {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.player-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.leaderboard-item .rank {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    min-width: 32px;
+}
+
+.player-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--accent-red);
+    flex-shrink: 0;
+}
+
+.player-nickname {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.player-stats {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.leaderboard-item > .player-stats:nth-child(2) { text-align: center; }
+.leaderboard-item > .player-stats:nth-child(3) { text-align: right; }
+.leaderboard-item .place-col { font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+.leaderboard-item .points-col { text-align: right; font-size: 14px; font-weight: 600; color: var(--text-primary); }
